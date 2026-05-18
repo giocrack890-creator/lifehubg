@@ -1,10 +1,8 @@
-import { getStore } from "@netlify/blobs";
 import type { StoredUser } from "@/lib/auth/types";
-
-const STORE_NAME = "lifehub-users";
+import { getBlobStore } from "./blobClient";
 
 function store() {
-  return getStore(STORE_NAME);
+  return getBlobStore();
 }
 
 export const netlifyBlobStorage = {

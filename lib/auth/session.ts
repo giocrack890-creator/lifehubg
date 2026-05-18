@@ -7,10 +7,18 @@ export interface SessionData {
   isLoggedIn: boolean;
 }
 
+function resolveAuthSecret(): string {
+  const secret = (
+    process.env.AUTH_SECRET ?? "lifehub-dev-secret-cambiar-en-produccion-32chars"
+  ).trim();
+  if (secret.length < 32) {
+    throw new Error("AUTH_SECRET_TOO_SHORT");
+  }
+  return secret;
+}
+
 export function getSessionOptions(): SessionOptions {
-  const secret =
-    process.env.AUTH_SECRET ??
-    "lifehub-dev-secret-cambiar-en-produccion-32chars";
+  const secret = resolveAuthSecret();
 
   return {
     password: secret,

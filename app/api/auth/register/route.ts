@@ -43,6 +43,25 @@ export async function POST(request: Request) {
     if (e instanceof Error && e.message === "EMAIL_EXISTS") {
       return NextResponse.json({ error: "Ya existe una cuenta con ese email" }, { status: 409 });
     }
+    if (e instanceof Error && e.message === "AUTH_SECRET_TOO_SHORT") {
+      return NextResponse.json(
+        {
+          error:
+            "AUTH_SECRET en Netlify debe tener al menos 32 caracteres. Generá uno con: openssl rand -base64 32",
+        },
+        { status: 503 }
+      );
+    }
+    if (e instanceof Error && e.name === "MissingBlobsEnvironmentError") {
+      return NextResponse.json(
+        {
+          error:
+            "Falta token de Netlify Blobs. En Netlify → Environment variables agregá NETLIFY_AUTH_TOKEN (Personal Access Token de tu cuenta Netlify) y redeploy.",
+        },
+        { status: 503 }
+      );
+    }
+    console.error("[auth/register]", e);
     return NextResponse.json({ error: "Error al crear la cuenta" }, { status: 500 });
   }
 }
