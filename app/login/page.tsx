@@ -2,13 +2,13 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { signInWithEmail, signUpWithEmail } from "@/lib/auth/actions";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useAuthStore } from "@/store/authStore";
+import { syncOnLogin } from "@/lib/sync/cloudSync";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 
@@ -16,13 +16,14 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get("redirect") ?? "/dashboard";
+  const setUser = useAuthStore((s) => s.setUser);
+  const setSyncStatus = useAuthStore((s) => s.setSyncStatus);
 
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
-
-  const configured = isSupabaseConfigured();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +36,7 @@ function LoginForm() {
     const result =
       mode === "login"
         ? await signInWithEmail(email.trim(), password)
-        : await signUpWithEmail(email.trim(), password);
+        : await signUpWithEmail(email.trim(), password, name.trim() || undefined);
     setLoading(false);
 
     if (!result.ok) {
@@ -43,10 +44,11 @@ function LoginForm() {
       return;
     }
 
-    if ("needsConfirmation" in result && result.needsConfirmation) {
-      toast.success("Revisa tu email para confirmar la cuenta");
-      setMode("login");
-      return;
+    if ("user" in result && result.user) {
+      setUser(result.user);
+      setSyncStatus("syncing");
+      const sync = await syncOnLogin();
+      setSyncStatus(sync.ok ? "synced" : "error", sync.error ?? null);
     }
 
     toast.success(mode === "login" ? "Sesión iniciada" : "Cuenta creada");
@@ -61,25 +63,23 @@ function LoginForm() {
         <CardDescription>
           {mode === "login"
             ? "Inicia sesión para sincronizar tus datos en todos tus dispositivos"
-            : "Crea una cuenta para guardar tu vida en la nube"}
+            : "Crea tu cuenta — sin configuración externa"}
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {!configured && (
-          <div className="mb-4 rounded-lg border border-amber-500/50 bg-amber-500/10 p-3 text-sm text-amber-900 dark:text-amber-100">
-            <p className="font-medium">Supabase no configurado</p>
-            <p className="mt-1 text-muted-foreground">
-                {typeof window !== "undefined" && window.location.hostname.includes("netlify.app")
-                  ? "Añade NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en Netlify → Site settings → Environment variables, ejecuta supabase/schema.sql y redeploy."
-                  : "Copia .env.local.example a .env.local y ejecuta el SQL en supabase/schema.sql."}
-              </p>
-            <Button variant="link" className="mt-2 h-auto p-0" asChild>
-              <Link href="/dashboard">Continuar solo en este dispositivo</Link>
-            </Button>
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-4">
+          {mode === "signup" && (
+            <div className="space-y-2">
+              <Label htmlFor="name">Nombre</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Tu nombre"
+                disabled={loading}
+              />
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -90,7 +90,7 @@ function LoginForm() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
               required
-              disabled={!configured || loading}
+              disabled={loading}
             />
           </div>
           <div className="space-y-2">
@@ -104,11 +104,11 @@ function LoginForm() {
               placeholder="Mínimo 6 caracteres"
               minLength={6}
               required
-              disabled={!configured || loading}
+              disabled={loading}
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={!configured || loading}>
+          <Button type="submit" className="w-full" disabled={loading}>
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {mode === "login" ? "Entrar" : "Crear cuenta"}
           </Button>

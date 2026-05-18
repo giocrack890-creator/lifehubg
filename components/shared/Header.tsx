@@ -4,7 +4,6 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale/es";
 import { Bell, Moon, Sun, Search, Command, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { signOut } from "@/lib/auth/actions";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
@@ -14,6 +13,9 @@ import { useUserSettings } from "@/store/settingsStore";
 import { useUIStore } from "@/store/uiStore";
 import { getGreeting } from "@/lib/dateHelpers";
 import { useHydration } from "@/hooks/useHydration";
+import { useState } from "react";
+import { NotificationsPanel } from "./NotificationsPanel";
+
 export function Header() {
   const router = useRouter();
   const settings = useUserSettings();
@@ -24,7 +26,8 @@ export function Header() {
   const unread = notifications.filter((n) => !n.read).length;
   const user = useAuthStore((s) => s.user);
   const syncStatus = useAuthStore((s) => s.syncStatus);
-  const cloudEnabled = isSupabaseConfigured();
+  const resetAuth = useAuthStore((s) => s.reset);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   const handleSignOut = async () => {
     const result = await signOut();
@@ -32,6 +35,7 @@ export function Header() {
       toast.error(result.error);
       return;
     }
+    resetAuth();
     toast.success("Sesión cerrada");
     router.push("/login");
     router.refresh();
@@ -64,14 +68,24 @@ export function Header() {
         <Search className="h-5 w-5" />
       </Button>
 
-      <Button variant="ghost" size="icon" className="relative" aria-label="Notificaciones">
-        <Bell className="h-5 w-5" />
-        {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] text-white">
-            {unread}
-          </span>
-        )}
-      </Button>
+      <div className="relative">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label="Notificaciones"
+          aria-expanded={notifOpen}
+          onClick={() => setNotifOpen((v) => !v)}
+        >
+          <Bell className="h-5 w-5" />
+          {unread > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[10px] text-white">
+              {unread}
+            </span>
+          )}
+        </Button>
+        <NotificationsPanel open={notifOpen} onClose={() => setNotifOpen(false)} />
+      </div>
 
       <Button
         variant="ghost"
@@ -84,7 +98,7 @@ export function Header() {
         <Moon className="absolute h-5 w-5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
       </Button>
 
-      {cloudEnabled && user && (
+      {user && (
         <Button
           variant="ghost"
           size="icon"

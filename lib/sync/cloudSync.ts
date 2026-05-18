@@ -1,32 +1,31 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
 import {
   exportAllDataAsObject,
   importAllData,
 } from "@/lib/dataPersistence";
-export async function pullUserData(userId: string): Promise<{
+
+export async function pullUserData(): Promise<{
   ok: boolean;
   hadCloudData: boolean;
   error?: string;
 }> {
   try {
-    const supabase = createClient();
-    const { data, error } = await supabase
-      .from("user_data")
-      .select("data")
-      .eq("user_id", userId)
-      .maybeSingle();
+    const res = await fetch("/api/sync", { cache: "no-store" });
+    const json = await res.json();
 
-    if (error) return { ok: false, hadCloudData: false, error: error.message };
+    if (res.status === 401) {
+      return { ok: false, hadCloudData: false, error: "Sesión expirada" };
+    }
+    if (!res.ok) {
+      return { ok: false, hadCloudData: false, error: json.error ?? "Error al descargar" };
+    }
 
-    if (!data?.data) {
+    if (!json.data) {
       return { ok: true, hadCloudData: false };
     }
 
-    const imported = await importAllData(
-      typeof data.data === "string" ? data.data : JSON.stringify(data.data)
-    );
+    const imported = await importAllData(JSON.stringify(json.data));
     return { ok: imported, hadCloudData: true, error: imported ? undefined : "Datos inválidos" };
   } catch (e) {
     return {
@@ -37,21 +36,19 @@ export async function pullUserData(userId: string): Promise<{
   }
 }
 
-export async function pushUserData(userId: string): Promise<{ ok: boolean; error?: string }> {
+export async function pushUserData(): Promise<{ ok: boolean; error?: string }> {
   try {
-    const supabase = createClient();
     const payload = await exportAllDataAsObject();
+    const res = await fetch("/api/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ data: payload }),
+    });
+    const json = await res.json();
 
-    const { error } = await supabase.from("user_data").upsert(
-      {
-        user_id: userId,
-        data: payload,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "user_id" }
-    );
-
-    if (error) return { ok: false, error: error.message };
+    if (!res.ok) {
+      return { ok: false, error: json.error ?? "Error al subir" };
+    }
     return { ok: true };
   } catch (e) {
     return {
@@ -61,13 +58,12 @@ export async function pushUserData(userId: string): Promise<{ ok: boolean; error
   }
 }
 
-export async function syncOnLogin(userId: string): Promise<{ ok: boolean; error?: string }> {
-  const pull = await pullUserData(userId);
+export async function syncOnLogin(): Promise<{ ok: boolean; error?: string }> {
+  const pull = await pullUserData();
   if (!pull.ok) return { ok: false, error: pull.error };
 
   if (!pull.hadCloudData) {
-    const push = await pushUserData(userId);
-    return push;
+    return pushUserData();
   }
 
   return { ok: true };

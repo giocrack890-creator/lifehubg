@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useFinanzasStore, useFinanceStats, getMonthlyData } from "@/store/finanzasStore";
+import { toast } from "sonner";
+import { Trash2 } from "lucide-react";
 import { useSettingsStore } from "@/store/settingsStore";
 import { FINANCE_CATEGORIES } from "@/lib/constants";
 import dynamic from "next/dynamic";
@@ -25,6 +27,7 @@ const FinanceCharts = dynamic(
 export default function FinanzasPage() {
   const transactions = useFinanzasStore((s) => s.transactions ?? []);
   const addTransaction = useFinanzasStore((s) => s.addTransaction);
+  const deleteTransaction = useFinanzasStore((s) => s.deleteTransaction);
   const stats = useFinanceStats();
   const currency = useSettingsStore((s) => s.settings.currency);
   const [open, setOpen] = useState(false);
@@ -40,9 +43,14 @@ export default function FinanzasPage() {
   const fmt = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency }).format(n);
 
   const create = () => {
-    if (!amount || !description) return;
-    addTransaction({ type, amount: parseFloat(amount), category, description, date: dateKey(new Date()), account });
+    const value = parseFloat(amount);
+    if (!description.trim() || !amount || Number.isNaN(value) || value <= 0) {
+      toast.error("Ingresá un monto y descripción válidos");
+      return;
+    }
+    addTransaction({ type, amount: value, category, description: description.trim(), date: dateKey(new Date()), account });
     setAmount(""); setDescription(""); setOpen(false);
+    toast.success("Movimiento guardado");
   };
 
   const exportCsv = () => {
@@ -75,14 +83,34 @@ export default function FinanzasPage() {
       <Card>
         <CardHeader><CardTitle className="text-base">Movimientos</CardTitle></CardHeader>
         <CardContent className="space-y-2">
-          {transactions.map((t) => (
-            <div key={t.id} className="flex justify-between items-center border-b pb-2 text-sm">
-              <span>{t.description} <span className="text-muted-foreground">· {t.category}</span></span>
-              <span className={t.type === "ingreso" ? "text-green-600" : "text-red-500"}>
-                {t.type === "ingreso" ? "+" : "-"}{fmt(t.amount)}
-              </span>
-            </div>
-          ))}
+          {transactions.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">Sin movimientos aún</p>
+          ) : (
+            transactions.map((t) => (
+              <div key={t.id} className="flex justify-between items-center gap-2 border-b pb-2 text-sm">
+                <span className="min-w-0 truncate">
+                  {t.description} <span className="text-muted-foreground">· {t.category}</span>
+                </span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className={t.type === "ingreso" ? "text-green-600" : "text-red-500"}>
+                    {t.type === "ingreso" ? "+" : "-"}{fmt(t.amount)}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7 text-destructive"
+                    aria-label="Eliminar movimiento"
+                    onClick={() => {
+                      deleteTransaction(t.id);
+                      toast.success("Movimiento eliminado");
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
 

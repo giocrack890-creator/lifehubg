@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Task, TaskStatus, Subtask } from "@/lib/types";
 import { generateId } from "@/lib/utils";
+import { useUIStore } from "@/store/uiStore";
 import { dateKey, isInCurrentWeek } from "@/lib/dateHelpers";
 import { isDueToday, isOverdue } from "@/lib/dateHelpers";
 
@@ -69,6 +70,13 @@ export const useTareasStore = create<TareasStore>()(
         const next: TaskStatus =
           task.status === "completada" ? "pendiente" : "completada";
         get().updateTask(id, { status: next });
+        if (next === "completada") {
+          useUIStore.getState().addNotification({
+            title: "Tarea completada",
+            message: task.title,
+            type: "tarea",
+          });
+        }
       },
 
       bulkUpdateStatus: (ids, status) =>

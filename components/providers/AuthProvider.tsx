@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { fetchSession } from "@/lib/auth/actions";
 import { syncOnLogin } from "@/lib/sync/cloudSync";
 import { useAuthStore } from "@/store/authStore";
 import { useCloudSync } from "@/hooks/useCloudSync";
@@ -12,21 +11,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setUser = useAuthStore((s) => s.setUser);
   const setLoading = useAuthStore((s) => s.setLoading);
   const setSyncStatus = useAuthStore((s) => s.setSyncStatus);
-  const reset = useAuthStore((s) => s.reset);
-
   useCloudSync();
 
   useEffect(() => {
-    if (!isSupabaseConfigured()) {
-      setLoading(false);
-      return;
-    }
-
-    const supabase = createClient();
-
-    const syncUserData = async (userId: string) => {
+    const syncUserData = async () => {
       setSyncStatus("syncing");
-      const result = await syncOnLogin(userId);
+      const result = await syncOnLogin();
       if (result.ok) {
         setSyncStatus("synced");
       } else {
@@ -35,29 +25,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+    void fetchSession().then(async (user) => {
+      setUser(user);
       setLoading(false);
-      if (session?.user) void syncUserData(session.user.id);
+      if (user) await syncUserData();
     });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      setUser(session?.user ?? null);
-      setLoading(false);
-
-      if (event === "SIGNED_IN" && session?.user) {
-        await syncUserData(session.user.id);
-      }
-
-      if (event === "SIGNED_OUT") {
-        reset();
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [setUser, setLoading, setSyncStatus, reset]);
+  }, [setUser, setLoading, setSyncStatus]);
 
   return <>{children}</>;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useState, useEffect, useRef, useCallback } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Plus, FileText, Pin, Grid, List } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,7 @@ function NotasPageContent() {
   const [search, setSearch] = useState("");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   const sorted = [...notes]
     .filter((n) => !search || n.title.toLowerCase().includes(search.toLowerCase()) || n.content.toLowerCase().includes(search.toLowerCase()))
@@ -50,17 +51,32 @@ function NotasPageContent() {
   useEffect(() => {
     const id = searchParams.get("id");
     if (id) setSelectedId(id);
+
     if (searchParams.get("new") === "1") {
-      const n = addNote({ title: "Sin título", content: "", tags: [], pinned: false });
+      const n = useNotasStore.getState().addNote({
+        title: "Sin título",
+        content: "",
+        tags: [],
+        pinned: false,
+      });
       setSelectedId(n.id);
+      router.replace("/notas");
     }
+  }, [searchParams, router]);
+
+  useEffect(() => {
     const handler = () => {
-      const n = addNote({ title: "Sin título", content: "", tags: [], pinned: false });
+      const n = useNotasStore.getState().addNote({
+        title: "Sin título",
+        content: "",
+        tags: [],
+        pinned: false,
+      });
       setSelectedId(n.id);
     };
     window.addEventListener("lifehub:new-note", handler);
     return () => window.removeEventListener("lifehub:new-note", handler);
-  }, [searchParams, addNote]);
+  }, []);
 
   const saveContent = useDebouncedNoteSave(updateNote, 1000);
 
@@ -103,7 +119,18 @@ function NotasPageContent() {
             <Button variant="ghost" size="sm" onClick={() => updateNote(selected.id, { pinned: !selected.pinned })}>
               <Pin className={cn("h-4 w-4", selected.pinned && "fill-primary text-primary")} />
             </Button>
-            <Button variant="ghost" size="sm" className="text-destructive" onClick={() => { deleteNote(selected.id); setSelectedId(null); }}>Eliminar</Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-destructive"
+              onClick={() => {
+                const remaining = sorted.filter((n) => n.id !== selected.id);
+                deleteNote(selected.id);
+                setSelectedId(remaining[0]?.id ?? null);
+              }}
+            >
+              Eliminar
+            </Button>
           </div>
           <NoteEditor
             content={selected.content}

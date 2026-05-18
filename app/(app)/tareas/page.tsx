@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useMemo, useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Plus, List, Columns, Calendar, Archive, CheckCheck, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,13 +50,20 @@ function TareasPageContent() {
   const [selectMode, setSelectMode] = useState(false);
   const [calMonth, setCalMonth] = useState(new Date());
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   useEffect(() => {
-    if (searchParams.get("new") === "1") setFormOpen(true);
+    if (searchParams.get("new") === "1") {
+      setFormOpen(true);
+      router.replace("/tareas");
+    }
+  }, [searchParams, router]);
+
+  useEffect(() => {
     const handler = () => setFormOpen(true);
     window.addEventListener("lifehub:new-task", handler);
     return () => window.removeEventListener("lifehub:new-task", handler);
-  }, [searchParams]);
+  }, []);
 
   const filtered = useMemo(() => {
     const list = tasks.filter((t) => {

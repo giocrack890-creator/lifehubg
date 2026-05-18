@@ -1,43 +1,36 @@
 "use client";
 
-import { createClient } from "@/lib/supabase/client";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
-
 export async function signInWithEmail(email: string, password: string) {
-  if (!isSupabaseConfigured()) {
-    return { ok: false as const, error: "Supabase no está configurado. Añade las variables en .env.local" };
-  }
-
-  const supabase = createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-
-  if (error) return { ok: false as const, error: error.message };
-  return { ok: true as const };
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) return { ok: false as const, error: data.error ?? "Error al iniciar sesión" };
+  return { ok: true as const, user: data.user };
 }
 
-export async function signUpWithEmail(email: string, password: string) {
-  if (!isSupabaseConfigured()) {
-    return { ok: false as const, error: "Supabase no está configurado. Añade las variables en .env.local" };
-  }
-
-  const supabase = createClient();
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: `${window.location.origin}/auth/callback`,
-    },
+export async function signUpWithEmail(email: string, password: string, name?: string) {
+  const res = await fetch("/api/auth/register", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, name }),
   });
-
-  if (error) return { ok: false as const, error: error.message };
-  return { ok: true as const, needsConfirmation: true as const };
+  const data = await res.json();
+  if (!res.ok) return { ok: false as const, error: data.error ?? "Error al registrarse" };
+  return { ok: true as const, user: data.user };
 }
 
 export async function signOut() {
-  if (!isSupabaseConfigured()) return { ok: true as const };
-
-  const supabase = createClient();
-  const { error } = await supabase.auth.signOut();
-  if (error) return { ok: false as const, error: error.message };
+  const res = await fetch("/api/auth/logout", { method: "POST" });
+  if (!res.ok) return { ok: false as const, error: "Error al cerrar sesión" };
   return { ok: true as const };
+}
+
+export async function fetchSession() {
+  const res = await fetch("/api/auth/session", { cache: "no-store" });
+  if (!res.ok) return null;
+  const data = await res.json();
+  return data.user ?? null;
 }

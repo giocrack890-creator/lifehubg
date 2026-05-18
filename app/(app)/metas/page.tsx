@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Target, PartyPopper } from "lucide-react";
+import { Plus, Target, PartyPopper, Trash2 } from "lucide-react";
 import { fireConfetti } from "@/lib/confetti";
+import { useUIStore } from "@/store/uiStore";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -14,6 +15,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useMetasStore, getGoalProgress } from "@/store/metasStore";
 import type { Goal, GoalMeasurement } from "@/lib/types";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 
 const CATEGORIES = ["personal", "profesional", "salud", "financiero", "aprendizaje"];
@@ -23,6 +25,7 @@ export default function MetasPage() {
   const addGoal = useMetasStore((s) => s.addGoal);
   const toggleMilestone = useMetasStore((s) => s.toggleMilestone);
   const completeGoal = useMetasStore((s) => s.completeGoal);
+  const deleteGoal = useMetasStore((s) => s.deleteGoal);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("personal");
@@ -43,9 +46,13 @@ export default function MetasPage() {
     setTitle(""); setOpen(false);
   };
 
+  const addNotification = useUIStore((s) => s.addNotification);
+
   const handleComplete = (g: Goal) => {
     completeGoal(g.id);
     fireConfetti({ particleCount: 150, origin: { y: 0.6 } });
+    addNotification({ title: "Meta completada", message: g.title, type: "meta" });
+    toast.success("¡Meta completada!");
   };
 
   return (
@@ -72,9 +79,22 @@ export default function MetasPage() {
           {filtered.map((g) => (
             <Card key={g.id}>
               <CardHeader className="pb-2">
-                <div className="flex justify-between items-start">
+                <div className="flex justify-between items-start gap-2">
                   <CardTitle className="text-base">{g.title}</CardTitle>
-                  <Badge variant="outline" className="capitalize">{g.status}</Badge>
+                  <div className="flex items-center gap-1">
+                    <Badge variant="outline" className="capitalize">{g.status}</Badge>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 text-destructive"
+                      aria-label="Eliminar meta"
+                      onClick={() => {
+                        if (confirm("¿Eliminar esta meta?")) deleteGoal(g.id);
+                      }}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">

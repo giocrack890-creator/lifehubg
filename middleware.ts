@@ -1,19 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
-import { updateSession } from "@/lib/supabase/middleware";
-
-const APP_ROUTES = [
-  "dashboard",
-  "tareas",
-  "habitos",
-  "metas",
-  "agenda",
-  "notas",
-  "diario",
-  "ideas",
-  "finanzas",
-  "lectura",
-  "configuracion",
-] as const;
+import { updateSession } from "@/lib/auth/middleware";
 
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname === "/") {
@@ -26,8 +12,29 @@ export const config = {
   matcher: [
     "/",
     "/login",
-    "/auth/:path*",
-    ...APP_ROUTES.map((r) => `/${r}`),
-    ...APP_ROUTES.map((r) => `/${r}/:path*`),
+    "/api/auth/:path*",
+    "/api/sync",
+    "/dashboard",
+    "/dashboard/:path*",
+    "/tareas",
+    "/tareas/:path*",
+    "/habitos",
+    "/habitos/:path*",
+    "/metas",
+    "/metas/:path*",
+    "/agenda",
+    "/agenda/:path*",
+    "/notas",
+    "/notas/:path*",
+    "/diario",
+    "/diario/:path*",
+    "/ideas",
+    "/ideas/:path*",
+    "/finanzas",
+    "/finanzas/:path*",
+    "/lectura",
+    "/lectura/:path*",
+    "/configuracion",
+    "/configuracion/:path*",
   ],
 };

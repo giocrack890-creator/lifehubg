@@ -12,7 +12,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAgendaStore } from "@/store/agendaStore";
 import { useTareasStore } from "@/store/tareasStore";
-import { dateKey } from "@/lib/dateHelpers";
+import { dateKey, getWeekDays } from "@/lib/dateHelpers";
+import { useSettingsStore } from "@/store/settingsStore";
 import { cn } from "@/lib/utils";
 export default function AgendaPage() {
   const events = useAgendaStore((s) => s.events);
@@ -25,6 +26,8 @@ export default function AgendaPage() {
   const [date, setDate] = useState(dateKey(new Date()));
   const [startTime, setStartTime] = useState("09:00");
   const [view, setView] = useState("mes");
+  const weekStartsOn = useSettingsStore((s) => s.settings.weekStartsOn);
+  const weekDays = getWeekDays(weekStartsOn);
 
   const days = eachDayOfInterval({ start: startOfMonth(month), end: endOfMonth(month) });
   const tasksWithDate = tasks.filter((t) => t.dueDate);
@@ -95,7 +98,31 @@ export default function AgendaPage() {
           </Card>
         </TabsContent>
         <TabsContent value="semana" className="mt-4">
-          <p className="text-sm text-muted-foreground">Vista semanal — navega por el calendario mensual para ver la semana actual.</p>
+          <div className="grid gap-3 sm:grid-cols-7">
+            {weekDays.map((day) => {
+              const dk = dateKey(day);
+              const dayEvents = events.filter((e) => e.date === dk);
+              const dayTasks = tasksWithDate.filter((t) => t.dueDate === dk);
+              return (
+                <Card key={dk} className={cn(isSameDay(day, new Date()) && "ring-2 ring-primary")}>
+                  <CardContent className="p-2 space-y-1">
+                    <p className="text-xs font-medium capitalize">{format(day, "EEE d", { locale: es })}</p>
+                    {dayEvents.map((e) => (
+                      <div key={e.id} className="text-xs truncate rounded px-1 py-0.5 text-white" style={{ backgroundColor: e.color }}>
+                        {e.startTime ? `${e.startTime} ` : ""}{e.title}
+                      </div>
+                    ))}
+                    {dayTasks.map((t) => (
+                      <p key={t.id} className="text-xs truncate text-amber-700 dark:text-amber-300">📋 {t.title}</p>
+                    ))}
+                    {dayEvents.length === 0 && dayTasks.length === 0 && (
+                      <p className="text-[10px] text-muted-foreground">—</p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
         </TabsContent>
       </Tabs>
 

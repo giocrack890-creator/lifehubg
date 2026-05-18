@@ -1,16 +1,16 @@
 "use client";
 
 import { create } from "zustand";
-import type { User } from "@supabase/supabase-js";
+import type { AuthUser } from "@/lib/auth/types";
 
 export type SyncStatus = "idle" | "syncing" | "synced" | "error";
 
 interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   loading: boolean;
   syncStatus: SyncStatus;
   syncError: string | null;
-  setUser: (user: User | null) => void;
+  setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
   setSyncStatus: (status: SyncStatus, error?: string | null) => void;
   reset: () => void;

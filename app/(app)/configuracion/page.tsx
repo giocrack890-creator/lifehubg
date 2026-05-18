@@ -10,7 +10,6 @@ import { Switch } from "@/components/ui/switch";
 import { useSettingsStore, useUserSettings } from "@/store/settingsStore";
 import { exportAllData, importAllData, clearAllData } from "@/lib/dataPersistence";
 import { pushUserData, pullUserData } from "@/lib/sync/cloudSync";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
 import { useTheme } from "next-themes";
@@ -28,8 +27,6 @@ export default function ConfiguracionPage() {
   const syncStatus = useAuthStore((s) => s.syncStatus);
   const syncError = useAuthStore((s) => s.syncError);
   const setSyncStatus = useAuthStore((s) => s.setSyncStatus);
-  const cloudEnabled = isSupabaseConfigured();
-
   const syncLabel =
     syncStatus === "syncing"
       ? "Sincronizando…"
@@ -58,9 +55,7 @@ export default function ConfiguracionPage() {
         <CardHeader>
           <CardTitle className="text-base">Perfil</CardTitle>
           <p className="text-sm text-muted-foreground font-normal">
-            {cloudEnabled && user
-              ? "Con sesión activa, tus datos se sincronizan entre dispositivos."
-              : "Tu nombre y preferencias se guardan en este navegador. Inicia sesión para sincronizar entre dispositivos."}
+            Con sesión activa, tus datos se sincronizan en el servidor entre dispositivos.
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -111,17 +106,16 @@ export default function ConfiguracionPage() {
         </CardContent>
       </Card>
 
-      {cloudEnabled && (
-        <Card>
+      <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               {user ? <Cloud className="h-4 w-4" /> : <CloudOff className="h-4 w-4" />}
-              Nube
+              Cuenta y sincronización
             </CardTitle>
             <p className="text-sm text-muted-foreground font-normal">
               {user
                 ? `Cuenta: ${user.email} · Estado: ${syncLabel}`
-                : "Inicia sesión para guardar y recuperar tus datos en cualquier dispositivo."}
+                : "Inicia sesión para sincronizar entre dispositivos."}
             </p>
           </CardHeader>
           {user && (
@@ -132,7 +126,7 @@ export default function ConfiguracionPage() {
                 disabled={syncStatus === "syncing"}
                 onClick={async () => {
                   setSyncStatus("syncing");
-                  const push = await pushUserData(user.id);
+                  const push = await pushUserData();
                   if (push.ok) {
                     setSyncStatus("synced");
                     toast.success("Datos subidos a la nube");
@@ -152,7 +146,7 @@ export default function ConfiguracionPage() {
                 onClick={async () => {
                   if (!confirm("¿Descargar datos de la nube? Se reemplazará el contenido local.")) return;
                   setSyncStatus("syncing");
-                  const pull = await pullUserData(user.id);
+                  const pull = await pullUserData();
                   if (pull.ok) {
                     setSyncStatus("synced");
                     toast.success(pull.hadCloudData ? "Datos descargados" : "No hay datos en la nube aún");
@@ -167,7 +161,6 @@ export default function ConfiguracionPage() {
             </CardContent>
           )}
         </Card>
-      )}
 
       <Card>
         <CardHeader><CardTitle className="text-base">Datos</CardTitle></CardHeader>

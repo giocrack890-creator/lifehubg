@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, BookOpen } from "lucide-react";
+import { Plus, BookOpen, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,7 @@ export default function LecturaPage() {
   const items = useLecturaStore((s) => s.items);
   const addItem = useLecturaStore((s) => s.addItem);
   const updateItem = useLecturaStore((s) => s.updateItem);
+  const deleteItem = useLecturaStore((s) => s.deleteItem);
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [type, setType] = useState<MediaItem["type"]>("libro");
@@ -51,8 +52,9 @@ export default function LecturaPage() {
           {filtered.map((item) => (
             <Card key={item.id}>
               <CardContent className="p-4">
-                <div className="flex justify-between">
+                <div className="flex justify-between items-start gap-2">
                   <Badge variant="outline" className="capitalize">{item.type}</Badge>
+                  <div className="flex gap-1">
                   <Select value={item.status} onValueChange={(v) => updateItem(item.id, { status: v as MediaStatus })}>
                     <SelectTrigger className="h-7 w-28 text-xs"><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -61,6 +63,10 @@ export default function LecturaPage() {
                       <SelectItem value="completado">Completado</SelectItem>
                     </SelectContent>
                   </Select>
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive shrink-0" aria-label="Eliminar" onClick={() => deleteItem(item.id)}>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                  </div>
                 </div>
                 <p className="font-semibold mt-2">{item.title}</p>
                 {item.author && <p className="text-sm text-muted-foreground">{item.author}</p>}

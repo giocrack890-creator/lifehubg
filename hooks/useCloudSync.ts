@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { pushUserData } from "@/lib/sync/cloudSync";
 import { useAuthStore } from "@/store/authStore";
 import { useTareasStore } from "@/store/tareasStore";
@@ -37,7 +36,7 @@ export function useCloudSync() {
   const syncingRef = useRef(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured() || !user?.id) return;
+    if (!user?.id) return;
 
     const schedulePush = () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -46,7 +45,7 @@ export function useCloudSync() {
         syncingRef.current = true;
         setSyncStatus("syncing");
 
-        const result = await pushUserData(user.id);
+        const result = await pushUserData();
         setSyncStatus(result.ok ? "synced" : "error", result.error ?? null);
         syncingRef.current = false;
       }, SYNC_DEBOUNCE_MS);
