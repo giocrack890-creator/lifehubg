@@ -13,6 +13,7 @@ const CONTENT_STORAGE_KEYS = [
   "lifehub-ideas",
   "lifehub-finanzas",
   "lifehub-lectura",
+  "lifehub-recordatorios",
   "lifehub-seeded",
 ] as const;
 
@@ -53,6 +54,7 @@ export async function resetStoresAfterMigration() {
   const { useFinanzasStore } = await import("@/store/finanzasStore");
   const { useLecturaStore } = await import("@/store/lecturaStore");
   const { useDiarioStore } = await import("@/store/diarioStore");
+  const { useRecordatoriosStore } = await import("@/store/recordatoriosStore");
   const { useUIStore } = await import("@/store/uiStore");
 
   const today = dateKey(new Date());
@@ -68,6 +70,7 @@ export async function resetStoresAfterMigration() {
   useFinanzasStore.setState({ budgets: [] });
   useLecturaStore.getState().setItems([]);
   useDiarioStore.getState().setEntries([]);
+  useRecordatoriosStore.getState().setReminders([]);
   useUIStore.setState({
     notifications: [],
     dashboard: { mits: [], mitsDate: today },
@@ -84,6 +87,7 @@ export async function exportAllDataAsObject() {
   const { useFinanzasStore } = await import("@/store/finanzasStore");
   const { useLecturaStore } = await import("@/store/lecturaStore");
   const { useDiarioStore } = await import("@/store/diarioStore");
+  const { useRecordatoriosStore } = await import("@/store/recordatoriosStore");
   const { useSettingsStore } = await import("@/store/settingsStore");
 
   return {
@@ -100,6 +104,7 @@ export async function exportAllDataAsObject() {
     finanzas: useFinanzasStore.getState().transactions ?? [],
     budgets: useFinanzasStore.getState().budgets ?? [],
     lectura: useLecturaStore.getState().items ?? [],
+    recordatorios: useRecordatoriosStore.getState().reminders ?? [],
     settings: useSettingsStore.getState().settings,
   };
 }
@@ -120,6 +125,7 @@ export async function importAllData(json: string): Promise<boolean> {
     const { useFinanzasStore } = await import("@/store/finanzasStore");
     const { useLecturaStore } = await import("@/store/lecturaStore");
     const { useDiarioStore } = await import("@/store/diarioStore");
+    const { useRecordatoriosStore } = await import("@/store/recordatoriosStore");
     const { useSettingsStore } = await import("@/store/settingsStore");
 
     if (data.tareas) useTareasStore.getState().setTasks(data.tareas);
@@ -133,6 +139,7 @@ export async function importAllData(json: string): Promise<boolean> {
     if (data.finanzas) useFinanzasStore.getState().setTransactions(data.finanzas);
     if (data.budgets) useFinanzasStore.setState({ budgets: data.budgets });
     if (data.lectura) useLecturaStore.getState().setItems(data.lectura);
+    if (data.recordatorios) useRecordatoriosStore.getState().setReminders(data.recordatorios);
     if (data.settings) useSettingsStore.getState().updateSettings(data.settings);
     return true;
   } catch {

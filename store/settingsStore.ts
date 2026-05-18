@@ -8,7 +8,7 @@ export const defaultSettings: UserSettings = {
   timezone: typeof Intl !== "undefined"
     ? Intl.DateTimeFormat().resolvedOptions().timeZone
     : "America/Argentina/Buenos_Aires",
-  theme: "system",
+  theme: "dark",
   weekStartsOn: 1,
   timeFormat: "24h",
   currency: "ARS",

@@ -2,56 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  CheckSquare,
-  Flame,
-  Target,
-  Calendar,
-  FileText,
-  BookHeart,
-  Lightbulb,
-  Wallet,
-  BookOpen,
-  Settings,
-  PanelLeftClose,
-  PanelLeft,
-  Sparkles,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeft, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/uiStore";
-import { APP_NAME } from "@/lib/constants";
+import { APP_NAME, NAV_ITEMS } from "@/lib/constants";
+import { getNavIcon } from "@/lib/nav";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MiniCalendar } from "./MiniCalendar";
-
-const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  LayoutDashboard,
-  CheckSquare,
-  Flame,
-  Target,
-  Calendar,
-  FileText,
-  BookHeart,
-  Lightbulb,
-  Wallet,
-  BookOpen,
-  Settings,
-};
-
-const NAV = [
-  { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
-  { href: "/tareas", label: "Tareas", icon: "CheckSquare" },
-  { href: "/habitos", label: "Hábitos", icon: "Flame" },
-  { href: "/metas", label: "Metas", icon: "Target" },
-  { href: "/agenda", label: "Agenda", icon: "Calendar" },
-  { href: "/notas", label: "Notas", icon: "FileText" },
-  { href: "/diario", label: "Diario", icon: "BookHeart" },
-  { href: "/ideas", label: "Ideas", icon: "Lightbulb" },
-  { href: "/finanzas", label: "Finanzas", icon: "Wallet" },
-  { href: "/lectura", label: "Lectura", icon: "BookOpen" },
-  { href: "/configuracion", label: "Configuración", icon: "Settings" },
-];
 
 export function Sidebar() {
   const pathname = usePathname();
@@ -61,38 +19,42 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "hidden md:flex flex-col border-r bg-card/50 backdrop-blur-sm transition-all duration-200 h-screen sticky top-0",
-        collapsed ? "w-[60px]" : "w-[240px]"
+        "hidden md:flex flex-col border-r border-white/[0.06] bg-card/40 backdrop-blur-2xl transition-all duration-200 h-screen sticky top-0 shrink-0 z-30",
+        collapsed ? "w-[68px]" : "w-[252px]"
       )}
     >
-      <div className="flex h-14 items-center gap-2 border-b px-3">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-          <Sparkles className="h-5 w-5" />
+      <div className="flex h-16 items-center gap-3 border-b border-white/[0.06] px-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-glow">
+          <Sparkles className="h-5 w-5 text-white" />
         </div>
         {!collapsed && (
           <span className="font-bold text-lg tracking-tight truncate">{APP_NAME}</span>
         )}
       </div>
 
-      <ScrollArea className="flex-1 py-3">
-        <nav className="space-y-1 px-2">
-          {NAV.map((item) => {
-            const Icon = ICONS[item.icon];
-            const active = pathname === item.href || pathname.startsWith(item.href + "/");
+      <ScrollArea className="flex-1 py-4">
+        <nav className="space-y-1 px-3">
+          {NAV_ITEMS.map((item) => {
+            const Icon = getNavIcon(item.icon);
+            const active =
+              pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                   active
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                    ? "nav-pill-active text-foreground"
+                    : "text-muted-foreground hover:bg-white/[0.04] hover:text-foreground"
                 )}
                 title={collapsed ? item.label : undefined}
               >
-                <Icon className="h-5 w-5 shrink-0" />
-                {!collapsed && <span>{item.label}</span>}
+                {active && (
+                  <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded-full bg-primary" />
+                )}
+                <Icon className={cn("h-5 w-5 shrink-0", active && "text-primary")} />
+                {!collapsed && <span className="truncate">{item.label}</span>}
               </Link>
             );
           })}
@@ -104,11 +66,11 @@ export function Sidebar() {
         )}
       </ScrollArea>
 
-      <div className="border-t p-2">
+      <div className="border-t border-white/[0.06] p-3">
         <Button
           variant="ghost"
           size="icon"
-          className="w-full"
+          className="w-full rounded-xl hover:bg-white/[0.06]"
           onClick={toggleSidebar}
           aria-label={collapsed ? "Expandir sidebar" : "Colapsar sidebar"}
         >

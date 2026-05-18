@@ -26,7 +26,7 @@ export function NotificationsPanel({ open, onClose }: Props) {
         onClick={onClose}
       />
       <div
-        className="absolute right-0 top-full z-50 mt-2 w-80 max-h-96 overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
+        className="fixed sm:absolute right-2 sm:right-0 left-2 sm:left-auto top-14 sm:top-full z-50 sm:mt-2 w-auto sm:w-80 max-h-[min(24rem,70vh)] overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg"
         role="dialog"
         aria-label="Notificaciones"
       >

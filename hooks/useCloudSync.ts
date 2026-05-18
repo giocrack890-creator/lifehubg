@@ -12,6 +12,7 @@ import { useDiarioStore } from "@/store/diarioStore";
 import { useIdeasStore } from "@/store/ideasStore";
 import { useFinanzasStore } from "@/store/finanzasStore";
 import { useLecturaStore } from "@/store/lecturaStore";
+import { useRecordatoriosStore } from "@/store/recordatoriosStore";
 import { useSettingsStore } from "@/store/settingsStore";
 
 const SYNC_DEBOUNCE_MS = 2000;
@@ -26,6 +27,7 @@ const DATA_STORES = [
   useIdeasStore,
   useFinanzasStore,
   useLecturaStore,
+  useRecordatoriosStore,
   useSettingsStore,
 ] as const;
 

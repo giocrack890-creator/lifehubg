@@ -24,6 +24,8 @@ export const config = {
     "/metas/:path*",
     "/agenda",
     "/agenda/:path*",
+    "/recordatorios",
+    "/recordatorios/:path*",
     "/notas",
     "/notas/:path*",
     "/diario",

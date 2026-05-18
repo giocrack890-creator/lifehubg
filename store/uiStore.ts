@@ -8,11 +8,13 @@ interface UIStore {
   sidebarCollapsed: boolean;
   searchOpen: boolean;
   quickAddOpen: boolean;
+  mobileMenuOpen: boolean;
   notifications: Notification[];
   dashboard: DashboardState;
   toggleSidebar: () => void;
   setSearchOpen: (open: boolean) => void;
   setQuickAddOpen: (open: boolean) => void;
+  setMobileMenuOpen: (open: boolean) => void;
   addNotification: (n: Omit<Notification, "id" | "read" | "createdAt">) => void;
   markNotificationRead: (id: string) => void;
   markAllNotificationsRead: () => void;
@@ -25,6 +27,7 @@ export const useUIStore = create<UIStore>()(
       sidebarCollapsed: false,
       searchOpen: false,
       quickAddOpen: false,
+      mobileMenuOpen: false,
       notifications: [],
       dashboard: { mits: [], mitsDate: dateKey(new Date()) },
 
@@ -33,6 +36,7 @@ export const useUIStore = create<UIStore>()(
 
       setSearchOpen: (open) => set({ searchOpen: open }),
       setQuickAddOpen: (open) => set({ quickAddOpen: open }),
+      setMobileMenuOpen: (open) => set({ mobileMenuOpen: open }),
 
       addNotification: (n) =>
         set((s) => ({

@@ -3,7 +3,7 @@
 import { format } from "date-fns";
 import { es } from "date-fns/locale/es";
 import { Bell, Moon, Sun, Search, Command, LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut } from "@/lib/auth/actions";
 import { useAuthStore } from "@/store/authStore";
 import { toast } from "sonner";
@@ -12,12 +12,16 @@ import { Button } from "@/components/ui/button";
 import { useUserSettings } from "@/store/settingsStore";
 import { useUIStore } from "@/store/uiStore";
 import { getGreeting } from "@/lib/dateHelpers";
+import { cn } from "@/lib/utils";
 import { useHydration } from "@/hooks/useHydration";
 import { useState } from "react";
 import { NotificationsPanel } from "./NotificationsPanel";
+import { MobileMenuButton } from "./MobileNavMenu";
 
 export function Header() {
+  const pathname = usePathname();
   const router = useRouter();
+  const isMobileDashboard = pathname === "/dashboard";
   const settings = useUserSettings();
   const { theme, setTheme } = useTheme();
   const hydrated = useHydration();
@@ -42,15 +46,17 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
-      <div className="flex-1 min-w-0">
-        <h1 className="text-lg font-semibold truncate md:text-xl">
+    <header className="sticky top-0 z-40 flex h-14 md:h-16 items-center gap-2 sm:gap-4 border-b border-white/[0.06] bg-background/60 px-3 sm:px-4 backdrop-blur-xl md:px-6 safe-area-pt">
+      <MobileMenuButton />
+      <div className={cn("flex-1 min-w-0", isMobileDashboard && "hidden md:block")}>
+        <h1 className="text-base font-semibold truncate sm:text-lg md:text-xl">
           {hydrated ? getGreeting(settings.name) : "LifeHub"}
         </h1>
         <p className="text-xs text-muted-foreground capitalize hidden sm:block">
           {hydrated ? format(new Date(), "EEEE, d MMMM yyyy", { locale: es }) : ""}
         </p>
       </div>
+      {isMobileDashboard && <div className="flex-1 md:hidden" aria-hidden />}
 
       <Button
         variant="outline"

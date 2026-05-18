@@ -8,7 +8,8 @@ import { useTareasStore } from "@/store/tareasStore";
 import { useNotasStore } from "@/store/notasStore";
 import { useAgendaStore } from "@/store/agendaStore";
 import { useIdeasStore } from "@/store/ideasStore";
-import { CheckSquare, FileText, Calendar, Lightbulb } from "lucide-react";
+import { useRecordatoriosStore } from "@/store/recordatoriosStore";
+import { CheckSquare, FileText, Calendar, Lightbulb, Bell } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -22,6 +23,7 @@ export default function GlobalSearchPanel({ open, onOpenChange }: Props) {
   const notes = useNotasStore((s) => s.notes);
   const events = useAgendaStore((s) => s.events);
   const ideas = useIdeasStore((s) => s.ideas);
+  const reminders = useRecordatoriosStore((s) => s.reminders);
 
   useEffect(() => {
     if (!open) setQuery("");
@@ -29,7 +31,7 @@ export default function GlobalSearchPanel({ open, onOpenChange }: Props) {
 
   const results = useMemo(() => {
     const q = query.toLowerCase().trim();
-    if (!q) return { tasks: [], notes: [], events: [], ideas: [] };
+    if (!q) return { tasks: [], notes: [], events: [], ideas: [], reminders: [] };
     return {
       tasks: tasks.filter((t) => t.title.toLowerCase().includes(q)).slice(0, 5),
       notes: notes
@@ -37,8 +39,11 @@ export default function GlobalSearchPanel({ open, onOpenChange }: Props) {
         .slice(0, 5),
       events: events.filter((e) => e.title.toLowerCase().includes(q)).slice(0, 5),
       ideas: ideas.filter((i) => i.text.toLowerCase().includes(q)).slice(0, 5),
+      reminders: reminders
+        .filter((r) => r.title.toLowerCase().includes(q) || r.notes?.toLowerCase().includes(q))
+        .slice(0, 5),
     };
-  }, [query, tasks, notes, events, ideas]);
+  }, [query, tasks, notes, events, ideas, reminders]);
 
   const go = (href: string) => {
     onOpenChange(false);
@@ -50,7 +55,7 @@ export default function GlobalSearchPanel({ open, onOpenChange }: Props) {
       <DialogContent className="overflow-hidden p-0 sm:max-w-xl">
         <Command className="rounded-lg border-0" shouldFilter={false}>
           <Command.Input
-            placeholder="Buscar tareas, notas, eventos, ideas..."
+            placeholder="Buscar tareas, notas, recordatorios..."
             value={query}
             onValueChange={setQuery}
             className="h-12 border-0 border-b px-4 text-base"
@@ -91,6 +96,15 @@ export default function GlobalSearchPanel({ open, onOpenChange }: Props) {
                 {results.ideas.map((i) => (
                   <Command.Item key={i.id} onSelect={() => go("/ideas")} className="gap-2">
                     <Lightbulb className="h-4 w-4" /> {i.text.slice(0, 60)}
+                  </Command.Item>
+                ))}
+              </Command.Group>
+            )}
+            {results.reminders.length > 0 && (
+              <Command.Group heading="Recordatorios">
+                {results.reminders.map((r) => (
+                  <Command.Item key={r.id} onSelect={() => go("/recordatorios")} className="gap-2">
+                    <Bell className="h-4 w-4" /> {r.title}
                   </Command.Item>
                 ))}
               </Command.Group>

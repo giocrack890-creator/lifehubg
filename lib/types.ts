@@ -173,9 +173,28 @@ export interface MediaItem {
   createdAt: string;
 }
 
+export type ReminderStatus = "pending" | "done" | "cancelled";
+export type ReminderRecurrence = "none" | "diaria" | "semanal" | "mensual";
+
+export interface Reminder {
+  id: string;
+  title: string;
+  notes?: string;
+  /** ISO datetime (local interpretado en el cliente) */
+  dateTime: string;
+  recurrence: ReminderRecurrence;
+  area: Area;
+  status: ReminderStatus;
+  /** Última vez que se disparó la alerta */
+  notifiedAt?: string;
+  snoozedUntil?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Notification {
   id: string;
-  type: "tarea" | "evento" | "habito" | "meta";
+  type: "tarea" | "evento" | "habito" | "meta" | "recordatorio";
   title: string;
   message: string;
   read: boolean;

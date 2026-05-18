@@ -14,5 +14,6 @@ export interface CloudDataPayload {
   finanzas: unknown[];
   budgets: unknown[];
   lectura: unknown[];
+  recordatorios: unknown[];
   settings: UserSettings;
 }

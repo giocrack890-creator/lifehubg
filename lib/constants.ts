@@ -43,27 +43,36 @@ export const EMOTION_TAGS = [
   "inspirado",
 ] as const;
 
-export const NAV_ITEMS = [
+import type { NavIconName } from "./nav";
+
+export type NavItem = { href: string; label: string; icon: NavIconName };
+
+export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "LayoutDashboard" },
   { href: "/tareas", label: "Tareas", icon: "CheckSquare" },
   { href: "/habitos", label: "Hábitos", icon: "Flame" },
   { href: "/metas", label: "Metas", icon: "Target" },
   { href: "/agenda", label: "Agenda", icon: "Calendar" },
+  { href: "/recordatorios", label: "Recordatorios", icon: "Bell" },
   { href: "/notas", label: "Notas", icon: "FileText" },
   { href: "/diario", label: "Diario", icon: "BookHeart" },
   { href: "/ideas", label: "Ideas", icon: "Lightbulb" },
   { href: "/finanzas", label: "Finanzas", icon: "Wallet" },
   { href: "/lectura", label: "Lectura", icon: "BookOpen" },
   { href: "/configuracion", label: "Configuración", icon: "Settings" },
-] as const;
+];
 
-export const MOBILE_NAV = [
-  "/dashboard",
-  "/tareas",
-  "/habitos",
-  "/agenda",
-  "/notas",
-] as const;
+/** Barra inferior móvil (4 tabs + menú “Más”). */
+export const MOBILE_TAB_ITEMS: NavItem[] = [
+  { href: "/dashboard", label: "Inicio", icon: "LayoutDashboard" },
+  { href: "/tareas", label: "Tareas", icon: "CheckSquare" },
+  { href: "/recordatorios", label: "Alertas", icon: "Bell" },
+  { href: "/agenda", label: "Agenda", icon: "Calendar" },
+];
+
+export const MOBILE_MORE_ITEMS: NavItem[] = NAV_ITEMS.filter(
+  (item) => !MOBILE_TAB_ITEMS.some((t) => t.href === item.href)
+);
 
 export const FINANCE_CATEGORIES = [
   "comida",

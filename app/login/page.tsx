@@ -10,7 +10,8 @@ import { signInWithEmail, signUpWithEmail } from "@/lib/auth/actions";
 import { useAuthStore } from "@/store/authStore";
 import { syncOnLogin } from "@/lib/sync/cloudSync";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Sparkles } from "lucide-react";
+import { AppBackground } from "@/components/shared/AppBackground";
 
 function LoginForm() {
   const router = useRouter();
@@ -59,6 +60,9 @@ function LoginForm() {
   return (
     <Card className="w-full max-w-md">
       <CardHeader className="text-center">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 shadow-glow">
+          <Sparkles className="h-6 w-6 text-white" />
+        </div>
         <CardTitle className="text-2xl">LifeHub</CardTitle>
         <CardDescription>
           {mode === "login"
@@ -108,7 +112,11 @@ function LoginForm() {
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
+          <Button
+            type="submit"
+            className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 border-0"
+            disabled={loading}
+          >
             {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {mode === "login" ? "Entrar" : "Crear cuenta"}
           </Button>
@@ -131,9 +139,12 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
+    <div className="relative flex min-h-screen min-h-[100dvh] items-center justify-center p-4">
+      <AppBackground />
       <Suspense fallback={<div className="text-muted-foreground">Cargando...</div>}>
-        <LoginForm />
+        <div className="relative z-10 w-full flex justify-center">
+          <LoginForm />
+        </div>
       </Suspense>
     </div>
   );
